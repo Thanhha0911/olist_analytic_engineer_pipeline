@@ -1,0 +1,24 @@
+version: 2
+
+# Performance note: mart_finance dùng incremental model vì:
+# 1. Dataset có 99K orders trải dài 2 năm — full refresh tốn thời gian không cần thiết
+# 2. Orders không bao giờ update retroactively sau khi delivered
+# 3. unique_key = order_id đảm bảo idempotency
+
+models:
+  - name: mart_finance
+    description: >
+      INCREMENTAL. One row per revenue-generating order (delivered/shipped/invoiced).
+      Contains payment method, installments, revenue breakdowns, and purchase month
+      for time-series financial analysis.
+    config:
+      materialized: incremental
+    columns:
+      - name: order_id
+        tests: [unique, not_null]
+      - name: order_status
+        tests:
+          - accepted_values:
+              values: ['delivered', 'shipped', 'invoiced']
+      - name: order_revenue
+        description: "Sum of item_price + freight for all items in the order."

@@ -1,0 +1,32 @@
+version: 2
+
+# Performance note: mart_operations_fulfillment dùng incremental model vì:
+# 1. Fulfillment data append-only theo thời gian — không cần recompute lịch sử
+# 2. Self-join trong int_delivery_sla rất tốn kém → incremental cắt giảm đáng kể khối lượng
+# 3. unique_key = order_id đảm bảo idempotency
+
+models:
+  - name: mart_operations_fulfillment
+    description: >
+      INCREMENTAL. One row per order with full lifecycle timing and delivery SLA classification.
+      Joins int_order_lifecycle with ML features from int_delivery_sla.
+      Only includes delivered orders for is_delayed/seller_historical_delay_rate fields.
+    config:
+      materialized: incremental
+    columns:
+      - name: order_id
+        tests: [unique, not_null]
+      - name: delivery_status
+        tests:
+          - accepted_values:
+              values: ['on_time', 'slightly_late', 'significantly_late', 'not_delivered']
+
+  - name: mart_seller_performance
+    description: >
+      One row per seller with aggregated KPIs: GMV, on-time rate, review score.
+      rank_by_gmv allows quick identification of top sellers.
+    columns:
+      - name: seller_id
+        tests: [unique, not_null]
+      - name: on_time_rate
+        description: "Fraction of delivered orders on time. Range [0, 1]."

@@ -1,0 +1,37 @@
+version: 2
+
+sources:
+  - name: raw_olist
+    description: "Raw Olist e-commerce data ingested from PostgreSQL source"
+    schema: raw_olist
+    loaded_at_field: _loaded_at
+    freshness:
+      warn_after: {count: 1, period: day}
+      error_after: {count: 2, period: day}
+    tables:
+      - name: orders
+        description: "One row per order"
+        columns:
+          - name: order_id
+            tests: [unique, not_null]
+      - name: order_items
+        description: "One row per item within an order"
+      - name: customers
+        description: "One row per customer_id (not unique customer)"
+      - name: sellers
+      - name: products
+      - name: order_payments
+      - name: order_reviews
+      - name: geolocation
+      - name: product_category_translation
+        description: "Portuguese to English category name translation"
+      - name: marketing_qualified_leads
+        description: "Marketing qualified leads captured from landing pages"
+        columns:
+          - name: mql_id
+            tests: [unique, not_null]
+      - name: closed_deals
+        description: "Sellers that converted from MQL to closed deal"
+        columns:
+          - name: mql_id
+            tests: [unique, not_null]

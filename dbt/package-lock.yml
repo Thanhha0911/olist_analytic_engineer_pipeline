@@ -1,0 +1,14 @@
+packages:
+- package: calogica/dbt_date
+  name: dbt_date
+  version: 0.10.1
+- package: metaplane/dbt_expectations
+  name: dbt_expectations
+  version: 0.10.4
+- package: dbt-labs/dbt_utils
+  name: dbt_utils
+  version: 1.1.1
+- package: elementary-data/elementary
+  name: elementary
+  version: 0.13.0
+sha1_hash: 15d3d63c21366cd7c2115ddaf261cae328d03383

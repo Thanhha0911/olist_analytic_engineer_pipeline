@@ -1,0 +1,26 @@
+version: 2
+
+models:
+  - name: mart_customer_cohorts
+    description: >
+      Monthly cohort retention analysis. One row per (cohort_month, activity_month).
+      retention_rate at months_since_cohort=0 is always 100%.
+    columns:
+      - name: cohort_month
+        tests: [not_null]
+      - name: retention_rate
+        description: "% of cohort customers active in this activity_month. Range: 0–100."
+
+  - name: mart_customer_ltv
+    description: >
+      One row per customer_unique_id. Lifetime value metrics for delivered orders only.
+      customer_segment: 1=highest LTV quartile (NTILE 4 by total_revenue DESC).
+    columns:
+      - name: customer_unique_id
+        tests: [unique, not_null]
+      - name: customer_segment
+        description: "1=highest LTV, 4=lowest LTV. Never NULL."
+        tests:
+          - not_null
+          - accepted_values:
+              values: [1, 2, 3, 4]

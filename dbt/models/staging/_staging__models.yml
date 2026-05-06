@@ -1,0 +1,126 @@
+version: 2
+
+models:
+  - name: stg_olist__orders
+    description: "Staging model for orders. Contains order-level information and status."
+    columns:
+      - name: order_id
+        description: "Primary key for orders."
+        tests:
+          - unique
+          - not_null
+      - name: order_status
+        description: "Status of the order."
+        tests:
+          - accepted_values:
+              values: ['delivered', 'shipped', 'canceled', 'unavailable', 'invoiced', 'processing', 'approved', 'created']
+
+  - name: stg_olist__order_items
+    description: "Staging model for order items. Contains item-level information for each order."
+    columns:
+      - name: order_id
+        description: "Foreign key to orders."
+        tests:
+          - not_null
+      - name: item_sequence
+        description: "Sequence number of the item within the order."
+        tests:
+          - not_null
+
+  - name: stg_olist__customers
+    description: "Staging model for customers. Contains customer demographic information."
+    columns:
+      - name: customer_id
+        description: "Primary key for customers."
+        tests:
+          - unique
+          - not_null
+
+  - name: stg_olist__sellers
+    description: "Staging model for sellers. Contains seller demographic information."
+    columns:
+      - name: seller_id
+        description: "Primary key for sellers."
+        tests:
+          - unique
+          - not_null
+
+  - name: stg_olist__products
+    description: "Staging model for products. Contains product details and dimensions."
+    columns:
+      - name: product_id
+        description: "Primary key for products."
+        tests:
+          - unique
+          - not_null
+
+  - name: stg_olist__payments
+    description: "Staging model for order payments. Contains payment methods and values."
+    columns:
+      - name: order_id
+        description: "Foreign key to orders."
+        tests:
+          - not_null
+      - name: payment_sequence
+        description: "Sequence number of the payment method."
+        tests:
+          - not_null
+
+  - name: stg_olist__reviews
+    description: "Staging model for order reviews. Contains customer reviews and scores."
+    columns:
+      - name: review_id
+        description: "Primary key for reviews."
+        tests:
+          - not_null
+      - name: order_id
+        description: "Foreign key to orders."
+        tests:
+          - not_null
+
+  - name: stg_olist__geolocation
+    description: "Staging model for geolocation data. Deduplicated by zip_code."
+    columns:
+      - name: zip_code
+        description: "Primary key for geolocation (zip code prefix)."
+        tests:
+          - unique
+          - not_null
+
+  - name: stg_olist__marketing_qualified_leads
+    description: "Staging model for marketing qualified leads captured via landing pages."
+    columns:
+      - name: mql_id
+        description: "Primary key for marketing qualified leads."
+        tests:
+          - unique
+          - not_null
+      - name: first_contact_date
+        description: "Date when the lead first made contact."
+        tests:
+          - not_null
+      - name: origin
+        description: "Acquisition channel (e.g. organic_search, paid_search, social)."
+
+  - name: stg_olist__closed_deals
+    description: "Staging model for closed deals — sellers that converted from MQL."
+    columns:
+      - name: mql_id
+        description: "Primary key; links back to stg_olist__marketing_qualified_leads."
+        tests:
+          - unique
+          - not_null
+      - name: seller_id
+        description: "Foreign key to stg_olist__sellers."
+      - name: won_date
+        description: "Timestamp when the deal was marked as won."
+      - name: business_segment
+        description: "Category of business (e.g. health_beauty, car_accessories)."
+      - name: lead_type
+        description: "Type of lead (online_small, industry, offline, etc.)."
+      - name: has_company
+        description: "Whether the seller has a registered company (boolean)."
+      - name: has_gtin
+        description: "Whether the seller has GTIN product codes (boolean)."
+      - name: declared_monthly_revenue
+        description: "Self-declared monthly revenue at deal closure."

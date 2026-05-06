@@ -1,0 +1,61 @@
+version: 2
+
+models:
+  - name: int_orders_enriched
+    description: >
+      One row per order. Joins orders with aggregated items, payments and customer state.
+      Primary building block for all mart and lifecycle models.
+    columns:
+      - name: order_id
+        description: "Primary key — one row per order."
+        tests: [unique, not_null]
+      - name: item_count
+        description: "Number of items in the order. 0 if no items recorded."
+      - name: order_revenue
+        description: "Sum of item_price + freight_value for all items."
+
+  - name: int_order_lifecycle
+    description: >
+      Reconstructs stage transitions from order timestamps. Computes stage durations
+      (approval, handling, transit) and classifies delivery vs SLA.
+    columns:
+      - name: order_id
+        tests: [unique, not_null]
+      - name: delivery_status
+        description: "SLA classification: on_time, slightly_late, significantly_late, not_delivered."
+        tests:
+          - accepted_values:
+              values: ['on_time', 'slightly_late', 'significantly_late', 'not_delivered']
+
+  - name: int_delivery_sla
+    description: >
+      ML-ready feature table for delivery delay prediction. One row per delivered order.
+      seller_historical_delay_rate is computed only from orders BEFORE current order
+      to prevent data leakage.
+    columns:
+      - name: order_id
+        tests: [unique, not_null]
+      - name: is_delayed
+        description: "Binary target: 1 = delayed, 0 = on time or early. No NULLs."
+        tests:
+          - not_null
+          - accepted_values:
+              values: [0, 1]
+
+  - name: int_customers_geo
+    description: >
+      Customers enriched with lat/lng from the deduplicated geolocation table.
+      Enables geographic analysis and distance-based features.
+    columns:
+      - name: customer_id
+        tests: [unique, not_null]
+
+  - name: int_sellers_performance
+    description: >
+      One row per seller with aggregated KPIs: total GMV, order count,
+      on-time delivery rate and average review score.
+    columns:
+      - name: seller_id
+        tests: [unique, not_null]
+      - name: on_time_rate
+        description: "Fraction of delivered orders that arrived on or before estimated date."

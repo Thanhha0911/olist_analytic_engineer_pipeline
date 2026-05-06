@@ -1,0 +1,25 @@
+# Ingestion
+psycopg2-binary==2.9.9
+duckdb==0.10.1
+pandas==2.1.4
+sqlalchemy==2.0.25
+ 
+# dbt
+dbt-core==1.7.4
+dbt-duckdb==1.7.1
+ 
+# Airflow (cài riêng via pip với constraints)
+# apache-airflow==2.8.1
+ 
+# ML
+scikit-learn==1.4.0
+xgboost==2.0.3
+# shap==0.44.0
+matplotlib==3.8.2
+seaborn==0.13.1
+jupyter==1.0.0
+ 
+# Utils
+python-dotenv==1.0.0
+pyyaml==6.0.1
+loguru==0.7.2

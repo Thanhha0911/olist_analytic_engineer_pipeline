@@ -1,0 +1,2 @@
+{"rows_loaded": {"orders": 99441, "order_items": 112650, "order_payments": 103886, "order_reviews": 99224, "customers": 99441, "products": 32951, "sellers": 3095, "geolocation": 969472, "product_category_translation": 71}, "execution_time_seconds": 33.940846, "timestamp": "2026-04-28T17:08:23.406783"}
+{"rows_loaded": {"orders": 0, "customers": 0, "sellers": 0, "products": 0, "geolocation": 0, "product_category_translation": 0, "order_items": 0, "order_payments": 0, "order_reviews": 0}, "execution_time_seconds": 0.529272, "timestamp": "2026-04-28T17:08:49.577064"}

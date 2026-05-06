@@ -1,0 +1,12 @@
+version: 2
+
+models:
+  - name: mart_product_performance
+    description: >
+      One row per product category (English name). Aggregates sales, revenue,
+      avg review score, cancellation rate and physical product metrics.
+    columns:
+      - name: category
+        tests: [unique, not_null]
+      - name: cancellation_rate
+        description: "% of orders for this category that were canceled."

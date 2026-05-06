@@ -1,0 +1,10 @@
+data/raw_csv/
+data/warehouse/*.duckdb
+docker/.env
+ml/models/*.pkl
+.venv/
+__pycache__/
+*.pyc
+.env
+dbt/target/
+dbt/logs/

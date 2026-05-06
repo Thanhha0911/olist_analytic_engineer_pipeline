@@ -1,0 +1,91 @@
+x-airflow-common: &airflow-common
+  image: apache/airflow:2.8.1
+  environment:
+    AIRFLOW__CORE__EXECUTOR: LocalExecutor
+    AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow@postgres-airflow/airflow
+    AIRFLOW__CORE__FERNET_KEY: ''
+    AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: 'true'
+    AIRFLOW__CORE__LOAD_EXAMPLES: 'false'
+    _PIP_ADDITIONAL_REQUIREMENTS: "dbt-core==1.7.4 dbt-duckdb==1.7.1 duckdb==0.10.1 psycopg2-binary==2.9.9 pandas==1.5.3 python-dotenv==1.0.0"
+    # Source PostgreSQL (inside Docker network — uses service name, not localhost)
+    POSTGRES_SOURCE_HOST: postgres-source
+    POSTGRES_SOURCE_PORT: "5432"
+    POSTGRES_SOURCE_DB: olist_source
+    POSTGRES_SOURCE_USER: olist_user
+    POSTGRES_SOURCE_PASSWORD: olist_pass
+    DUCKDB_PATH: /opt/airflow/data/warehouse/olist.duckdb
+  volumes:
+    - ../airflow/dags:/opt/airflow/dags
+    - ../ingestion:/opt/airflow/ingestion
+    - ../dbt:/opt/airflow/dbt
+    - ../data:/opt/airflow/data
+    - ../ml:/opt/airflow/ml
+    - airflow-logs:/opt/airflow/logs
+  depends_on:
+    postgres-airflow:
+      condition: service_healthy
+ 
+services:
+  # PostgreSQL — source/OLTP simulation
+  postgres-source:
+    image: postgres:15
+    environment:
+      POSTGRES_DB: olist_source
+      POSTGRES_USER: olist_user
+      POSTGRES_PASSWORD: olist_pass
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres-source-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "olist_user", "-d", "olist_source"]
+      interval: 10s
+      retries: 5
+ 
+  # PostgreSQL — Airflow metadata
+  postgres-airflow:
+    image: postgres:15
+    environment:
+      POSTGRES_DB: airflow
+      POSTGRES_USER: airflow
+      POSTGRES_PASSWORD: airflow
+    volumes:
+      - postgres-airflow-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "airflow"]
+      interval: 10s
+      retries: 5
+ 
+  airflow-webserver:
+    <<: *airflow-common
+    command: webserver
+    ports:
+      - "8080:8080"
+ 
+  airflow-scheduler:
+    <<: *airflow-common
+    command: scheduler
+ 
+  airflow-init:
+    <<: *airflow-common
+    command: >
+      bash -c "airflow db init &&
+               airflow users create --username admin --password admin --firstname Admin --lastname User --role Admin --email admin@example.com"
+ 
+  metabase:
+    build:
+      context: .
+      dockerfile: metabase.Dockerfile
+    ports:
+      - "3000:3000"
+    environment:
+      MB_DB_TYPE: h2
+    volumes:
+      - metabase-data:/metabase-data
+      - ../data:/opt/airflow/data
+ 
+volumes:
+  postgres-source-data:
+  postgres-airflow-data:
+  airflow-logs:
+  metabase-data:
